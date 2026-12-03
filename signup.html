@@ -453,10 +453,15 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg>
             USSD
           </label>
-          <label class="ps-ck__channel">
+          <label class="ps-ck__channel" id="psCkVisaChannel" style="display:none">
             <input type="radio" name="psChannel" value="visa" />
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h3m3 0h6"/></svg>
             Visa
+          </label>
+          <label class="ps-ck__channel" id="psCkOpayChannel" style="display:none">
+            <input type="radio" name="psChannel" value="opay" />
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v4h-4"/></svg>
+            OPay
           </label>
         </aside>
         <div class="ps-ck__main" id="psCkBody">
@@ -481,6 +486,91 @@
           <div class="ps-ck__error" id="psCkError" style="display:none">Payment was declined. Please choose another option and try again.</div>
           <button type="button" class="ps-ck__paybtn" id="psCkPayBtn">Pay</button>
           <button type="button" class="ps-ck__another">Use another card</button>
+        </div>
+        <!-- USSD entry: choose a bank to start the payment -->
+        <div class="ps-ck__main ps-ck__ussd" id="psCkUssd" style="display:none">
+          <div class="ps-ck__head">
+            <svg class="ps-ck__logo" width="34" height="34" viewBox="0 0 24 24" fill="var(--ek-aqua)" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="3.4" rx="1.7"/>
+              <rect x="3" y="10.3" width="18" height="3.4" rx="1.7"/>
+              <rect x="3" y="16.6" width="12" height="3.4" rx="1.7"/>
+            </svg>
+            <div class="ps-ck__head-right">
+              <div class="ps-ck__email" data-ps-email></div>
+              <div class="ps-ck__payline">Pay <b data-ps-amount></b></div>
+            </div>
+          </div>
+          <div class="ps-ck__testrow"><span class="ps-ck__test">Test</span></div>
+          <div class="ps-ck__ussd-mark" aria-hidden="true">*#</div>
+          <p class="ps-ck__hint">Choose your bank to start the payment</p>
+          <div class="ps-ck__bank-list" id="psCkUssdBanks" role="radiogroup" aria-label="Choose your bank"></div>
+        </div>
+        <!-- Card entry uses #psCkBody (Success / Bank Authentication / Declined) -->
+        <!-- Bank entry: test bank account (Paystack style) -->
+        <div class="ps-ck__main ps-ck__form" id="psCkBank" style="display:none">
+          <div class="ps-ck__head">
+            <svg class="ps-ck__logo" width="34" height="34" viewBox="0 0 24 24" fill="var(--ek-aqua)" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="3.4" rx="1.7"/>
+              <rect x="3" y="10.3" width="18" height="3.4" rx="1.7"/>
+              <rect x="3" y="16.6" width="12" height="3.4" rx="1.7"/>
+            </svg>
+            <div class="ps-ck__head-right">
+              <div class="ps-ck__email" data-ps-email></div>
+              <div class="ps-ck__payline">Pay <b data-ps-amount></b></div>
+            </div>
+          </div>
+          <div class="ps-ck__testrow"><span class="ps-ck__test">Test</span></div>
+          <p class="ps-ck__hint">Use the test bank account provided below to complete this payment</p>
+          <div class="ps-ck__ussd-form">
+            <select class="ps-ck__ussd-select" id="psCkBankSelect" aria-label="Select bank"></select>
+            <input type="text" class="ps-ck__ussd-input" id="psCkBankAccount" value="0000000000" inputmode="numeric" />
+          </div>
+          <button type="button" class="ps-ck__paybtn" id="psCkBankVerifyBtn">Verify Account</button>
+          <button type="button" class="ps-ck__another" id="psCkBankCancel">Cancel</button>
+        </div>
+        <!-- Visa entry: Visa QR code -->
+        <div class="ps-ck__main ps-ck__form" id="psCkVisa" style="display:none">
+          <div class="ps-ck__head">
+            <svg class="ps-ck__logo" width="34" height="34" viewBox="0 0 24 24" fill="var(--ek-aqua)" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="3.4" rx="1.7"/>
+              <rect x="3" y="10.3" width="18" height="3.4" rx="1.7"/>
+              <rect x="3" y="16.6" width="12" height="3.4" rx="1.7"/>
+            </svg>
+            <div class="ps-ck__head-right">
+              <div class="ps-ck__email" data-ps-email></div>
+              <div class="ps-ck__payline">Pay <b data-ps-amount></b></div>
+            </div>
+          </div>
+          <div class="ps-ck__testrow"><span class="ps-ck__test">Test</span></div>
+          <p class="ps-ck__hint">Scan this Visa QR code with any banking or payment app.</p>
+          <div class="ps-ck__qr" id="psCkVisaQr" aria-label="Visa QR payment code"></div>
+          <div class="ps-ck__qr-meta">
+            <span>Reference <b id="psCkVisaRef"></b></span>
+            <span>Amount <b data-ps-amount></b></span>
+          </div>
+          <button type="button" class="ps-ck__paybtn" id="psCkVisaPayBtn">I have scanned the QR code</button>
+          <button type="button" class="ps-ck__another" id="psCkVisaRegen">Regenerate QR code</button>
+        </div>
+        <!-- OPay entry: authenticate with OPay -->
+        <div class="ps-ck__main ps-ck__form" id="psCkOpay" style="display:none">
+          <div class="ps-ck__head">
+            <svg class="ps-ck__logo" width="34" height="34" viewBox="0 0 24 24" fill="var(--ek-aqua)" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="3.4" rx="1.7"/>
+              <rect x="3" y="10.3" width="18" height="3.4" rx="1.7"/>
+              <rect x="3" y="16.6" width="12" height="3.4" rx="1.7"/>
+            </svg>
+            <div class="ps-ck__head-right">
+              <div class="ps-ck__email" data-ps-email></div>
+              <div class="ps-ck__payline">Pay <b data-ps-amount></b></div>
+            </div>
+          </div>
+          <div class="ps-ck__testrow"><span class="ps-ck__test">Test</span></div>
+          <div class="ps-ck__opay-logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#12b76a" stroke-width="3" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v4h-4"/></svg>
+            <span>Pay</span>
+          </div>
+          <p class="ps-ck__hint">Please click the button below to authenticate with your bank</p>
+          <button type="button" class="ps-ck__paybtn" id="psCkOpayAuthBtn">Authenticate</button>
         </div>
         <div class="ps-ck__main ps-ck__success" id="psCkSuccess" style="display:none">
           <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--ek-success)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>
@@ -518,12 +608,12 @@
     </div>
   </div>
 
-  <script src="assets/i18n/strings.js?v=20261021id"></script>
+  <script src="assets/i18n/strings.js?v=20261202a"></script>
 <script src="assets/js/app.js?v=20261021id"></script>
   <script src="assets/js/ae-nav.js?v=20261109c"></script>
   <script src="assets/js/website.js?v=20261021id"></script>
   <script src="assets/js/qr.js?v=20260915a"></script>
-  <script src="assets/js/payment-methods.js?v=20261021c"></script>
+  <script src="assets/js/payment-methods.js?v=20261202a"></script>
   <script src="assets/js/welcome-mail.js?v=20261109a"></script>
   <script>
     (function() {
@@ -770,7 +860,7 @@
           amount: selectedTotal,
           // Full catalogue, same channels as every other order flow.
           // Paystack stays the default; the other five are selectable.
-          only: ['card', 'ussd', 'bank', 'paybank', 'visaqr', 'paystack'],
+          only: ['card', 'ussd', 'bank', 'paybank', 'visaqr', 'paystack', 'opay'],
           selected: 'paystack',
           companions: { bank: '#signupRemitFields', paybank: '#signupRemitFields' },
           // no onChange: this flow has no live pay button — the form's own
@@ -1094,22 +1184,31 @@
           return;
         }
 
-        // --- All valid → Paystack runs its own confirm/checkout modal; all
-        //     other channels already collected their details in the shared
-        //     panels, so the registration order is created directly. ---
+        // --- All valid → every Paystack-backed channel hands off to the
+        //     confirm/checkout modal. The entry decides which single channel
+        //     the checkout shows; a plain Paystack entry shows them all. ---
         const chosen = (payMethods && payMethods.value()) || 'paystack';
-        if (chosen === 'paystack') { openPayModal(); return; }
+        if (Object.prototype.hasOwnProperty.call(PS_CHANNEL, chosen)) { openPayModal(chosen); return; }
         processRegistration();
       });
 
-      /* ---------- Paystack payment flow (only for the Paystack channel) ----
+      /* ---------- Paystack payment flow (all checkout channels) -----------
          Step 1 — confirm dialog: order amount (no email — the registration
                   form already collected it).
-         Step 2 — Paystack checkout modal (Card / Bank / USSD · test options).
-         A successful test payment hands back to processRegistration().
-         The other channels skip these modals and call processRegistration()
-         directly from the submit handler. */
-      function openPayModal() {
+         Step 2 — Paystack checkout modal: the entry method maps to one
+                  checkout channel (null = show all four):
+                  · card    → Card      · ussd   → USSD
+                  · bank/paybank → Bank · visaqr → Visa
+                  · paystack → all channels, original test options
+         A successful payment hands back to processRegistration(). */
+      const PS_CHANNEL = {
+        card: 'card', ussd: 'ussd', bank: 'bank', paybank: 'bank',
+        visaqr: 'visa', paystack: null, opay: 'opay'
+      };
+      let payFlowChannel = null;  // null = all; otherwise 'card'|'bank'|'ussd'|'visa'|'opay'
+
+      function openPayModal(method) {
+        payFlowChannel = PS_CHANNEL[method] === undefined ? null : PS_CHANNEL[method];
         document.getElementById('psPayAmount').textContent = money(selectedTotal());
         document.getElementById('psPayModal').style.display = 'flex';
       }
@@ -1303,17 +1402,60 @@
       document.getElementById('psPayCancel').addEventListener('click', closePayModal);
       payModal.addEventListener('click', e => { if (e.target === payModal) closePayModal(); });
 
+      const PAY_PANES = { card: 'psCkBody', bank: 'psCkBank', ussd: 'psCkUssd', visa: 'psCkVisa', opay: 'psCkOpay' };
+      const checkoutEmail = () => (document.getElementById('regEmail') || {}).value || '';
+      const checkoutAmount = () => money(selectedTotal());
+
+      function paintPane(pane, amount) {
+        pane.querySelectorAll('[data-ps-email]').forEach(el => { el.textContent = checkoutEmail(); });
+        pane.querySelectorAll('[data-ps-amount]').forEach(el => { el.textContent = amount; });
+        pane.querySelectorAll('[data-ps-pay]').forEach(el => { el.textContent = 'Pay ' + amount; });
+      }
+
       document.getElementById('psPayConfirm').addEventListener('click', () => {
-        // No email gate here — the registration form already collected the
-        // member's address; the payment step only shows the amount and
-        // hands over to the Paystack checkout modal.
-        document.getElementById('psCkEmail').textContent = (document.getElementById('regEmail') || {}).value || '';
-        const amount = money(selectedTotal());
+        const amount = checkoutAmount();
+        document.getElementById('psCkEmail').textContent = checkoutEmail();
         document.getElementById('psCkAmount').textContent = amount;
         document.getElementById('psCkPayBtn').textContent = 'Pay ' + amount;
+
+        // The entry method decides which single channel is shown. A plain
+        // Paystack entry shows the three guide channels (Card/Bank/USSD);
+        // Visa and OPay appear only for their own entries.
+        const channel = payFlowChannel;
+        ckModal.querySelectorAll('input[name="psChannel"]').forEach(input => {
+          const label = input.closest('.ps-ck__channel');
+          const shown = !channel
+            ? input.value !== 'visa' && input.value !== 'opay'
+            : input.value === channel;
+          if (label) label.style.display = shown ? '' : 'none';
+          input.checked = shown && (channel ? true : input.value === 'card');
+          if (label) label.classList.toggle('is-active', input.checked);
+        });
+
+        Object.keys(PAY_PANES).forEach(k => {
+          const pane = document.getElementById(PAY_PANES[k]);
+          const show = channel ? k === channel : k === 'card';
+          pane.style.display = show ? '' : 'none';
+          if (show) {
+            paintPane(pane, amount);
+            if (k === 'ussd') resetUssdPane();
+            if (k === 'bank') resetBankPane();
+            if (k === 'visa') paintVisaQr();
+          }
+        });
+
         closePayModal();
         ckModal.style.display = 'flex';
       });
+
+      function completePayment(paneId) {
+        document.getElementById(paneId).style.display = 'none';
+        document.getElementById('psCkSuccess').style.display = 'flex';
+        setTimeout(() => {
+          closeCheckout();
+          processRegistration();
+        }, 1400);
+      }
 
       function closeCheckout() {
         ckModal.style.display = 'none';
@@ -1322,11 +1464,69 @@
         if (first) first.checked = true;
         document.getElementById('psCkError').style.display = 'none';
         document.getElementById('psCkSuccess').style.display = 'none';
+        Object.keys(PAY_PANES).forEach(k => {
+          document.getElementById(PAY_PANES[k]).style.display = 'none';
+        });
         document.getElementById('psCkBody').style.display = '';
+        resetUssdPane(); resetBankPane();
       }
       document.getElementById('psCkClose').addEventListener('click', closeCheckout);
       ckModal.addEventListener('click', e => { if (e.target === ckModal) closeCheckout(); });
 
+      /* ---------- USSD: bank list — choosing a bank starts the payment ---------- */
+      const usdBanks = (window.PayMethods && window.PayMethods.USSD_BANKS) || [];
+      const escHtml = (window.PayMethods && window.PayMethods.esc) || (s => String(s));
+      const ussdListEl = document.getElementById('psCkUssdBanks');
+      ussdListEl.innerHTML = usdBanks.map((b, i) =>
+        '<button type="button" class="ps-ck__bank-item" data-bank="' + i + '">' +
+        '<span>' + escHtml(b.name) + '</span>' +
+        '<span class="ps-ck__bank-code">' + escHtml(b.code) + '</span></button>'
+      ).join('');
+      function resetUssdPane() { /* no input fields — list is static */ }
+      ussdListEl.addEventListener('click', e => {
+        const btn = e.target.closest('.ps-ck__bank-item');
+        if (!btn) return;
+        completePayment('psCkUssd');
+      });
+
+      /* ---------- Bank: test bank account (Paystack style) ---------- */
+      const bankSelect = document.getElementById('psCkBankSelect');
+      bankSelect.innerHTML = usdBanks.map((b, i) =>
+        '<option value="' + i + '">' + escHtml(b.name) + '</option>'
+      ).join('');
+      function resetBankPane() {
+        const zenith = usdBanks.findIndex(b => b.name === 'Zenith Bank');
+        bankSelect.selectedIndex = zenith >= 0 ? zenith : 0;
+        document.getElementById('psCkBankAccount').value = '0000000000';
+      }
+      document.getElementById('psCkBankCancel').addEventListener('click', closeCheckout);
+      document.getElementById('psCkBankVerifyBtn').addEventListener('click', () => {
+        const acct = document.getElementById('psCkBankAccount').value.trim();
+        if (!acct) return;
+        completePayment('psCkBank');
+      });
+
+      /* ---------- Visa QR form ---------- */
+      const visaRef = paymentReference() || (window.PayMethods && window.PayMethods.reference()) || 'AQA00VISA';
+      function paintVisaQr() {
+        document.getElementById('psCkVisaRef').textContent = visaRef;
+        const host = document.getElementById('psCkVisaQr');
+        if (!window.QRCode || !window.QRCode.svg) {
+          host.innerHTML = '<p class="ps-ck__hint">QR renderer unavailable.</p>'; return;
+        }
+        const currency = (window.PayMethods && window.PayMethods.CURRENCY) || 'NGN';
+        const payload = 'https://checkout.paystack.com/visaqr?ref=' + encodeURIComponent(visaRef)
+          + '&amount=' + Math.round((Number(selectedTotal()) || 0) * 100)
+          + '&currency=' + encodeURIComponent(currency) + '&ch=visaqr';
+        host.innerHTML = window.QRCode.svg(payload, { size: 180, quiet: 2 });
+      }
+      document.getElementById('psCkVisaRegen').addEventListener('click', paintVisaQr);
+      document.getElementById('psCkVisaPayBtn').addEventListener('click', () => completePayment('psCkVisa'));
+
+      /* ---------- OPay authentication ---------- */
+      document.getElementById('psCkOpayAuthBtn').addEventListener('click', () => completePayment('psCkOpay'));
+
+      /* ---------- Original Paystack test options ---------- */
       document.getElementById('psCkPayBtn').addEventListener('click', () => {
         const outcome = (ckModal.querySelector('input[name="psOutcome"]:checked') || {}).value;
         if (outcome === 'declined') {
@@ -1335,12 +1535,7 @@
         }
         // Success / Bank Authentication → payment done, resume registration
         document.getElementById('psCkError').style.display = 'none';
-        document.getElementById('psCkBody').style.display = 'none';
-        document.getElementById('psCkSuccess').style.display = 'flex';
-        setTimeout(() => {
-          closeCheckout();
-          processRegistration();
-        }, 1400);
+        completePayment('psCkBody');
       });
 
       /* ---------- Member ID credential modal (payment success) ---------- */

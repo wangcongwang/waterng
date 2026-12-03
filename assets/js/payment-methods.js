@@ -36,6 +36,7 @@
     paybank: 'Pay with Bank',
     visaqr: 'Pay with Visa QR',
     paystack: 'Paystack',
+    opay: 'OPay',
     balance: 'Account Balance',
     // legacy values still readable on older stored orders
     cod: 'Cash on delivery',
@@ -58,6 +59,7 @@
     paybank: '<path d="M12 2l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V5z"/><path d="M9 12l2 2 4-4"/>',
     visaqr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v0M14 21h0M17 21h4v-4"/>',
     paystack: '<path d="M12 3a7 7 0 0 1 7 7c0 3.5-2.6 6.4-6 6.9V21h-2v-4.1A7 7 0 0 1 12 3z"/><circle cx="12" cy="10" r="3"/>',
+    opay: '<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v4h-4"/>',
     balance: '<path d="M3 6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v0"/><rect x="1" y="6" width="22" height="12" rx="2"/><circle cx="16" cy="12" r="2"/>'
   };
 
@@ -85,6 +87,14 @@
     key: 'paystack',
     name: 'Paystack',
     sub: 'Pay via Paystack checkout'
+  };
+
+  /* OPay — opt-in via wire `only`; hands off to the Paystack checkout. */
+  const OPAY_METHOD = {
+    value: 'opay',
+    key: 'opay',
+    name: 'OPay',
+    sub: 'Authenticate with OPay'
   };
 
   /* --- USSD channels (banks exposing a USSD payment code) --------------- */
@@ -234,6 +244,7 @@
       // Restrict the chooser to specific values ('paystack' is opt-in only).
       list = CATALOGUE.filter(m => o.only.indexOf(m.value) !== -1);
       if (o.only.indexOf('paystack') !== -1) list.push(PAYSTACK_METHOD);
+      if (o.only.indexOf('opay') !== -1) list.push(OPAY_METHOD);
     } else {
       list = CATALOGUE.slice();
     }
@@ -741,6 +752,26 @@
     };
   }
 
+  /* --- OPay ------------------------------------------------------------
+     Redirect-style channel like Paystack: the checkout modal handles
+     authentication, so there are no inline fields to complete. */
+  function mountOpay(el, ctx) {
+    el.innerHTML = '' +
+      '<h2 class="pm-title">OPay</h2>' +
+      '<p>Pay <b class="pm-amount" data-op-amount></b> through OPay.</p>' +
+      '<p>Submit the form to continue — you will be asked to authenticate ' +
+      'with OPay in the checkout.</p>';
+    const amountEl = el.querySelector('[data-op-amount]');
+    function paint() { if (amountEl) amountEl.textContent = money(ctx.amount() || 0); }
+    paint();
+    return {
+      isComplete: () => true,
+      value: () => 'opay',
+      reference: ctx.reference,
+      refresh: paint
+    };
+  }
+
   const MOUNTERS = {
     card: mountCard,
     ussd: mountUssd,
@@ -748,7 +779,8 @@
     paybank: mountPayWithBank,
     visaqr: mountVisaQr,
     balance: mountBalance,
-    paystack: mountPaystack
+    paystack: mountPaystack,
+    opay: mountOpay
   };
 
   /* Mount one panel. `ctx` must provide { prefix, amount, reference, onChange }. */
@@ -915,6 +947,7 @@
   global.PayMethods = {
     MERCHANT, CURRENCY, LABELS, PHRASES, CATALOGUE, BALANCE_METHOD,
     USSD_BANKS, PARTICIPATING_BANKS, SETTLEMENT_ACCOUNTS,
+    PAYSTACK_METHOD, OPAY_METHOD,
     label: (value) => LABELS[value] || value || null,
     methods, renderGrid, mount, wire, reference, money, ussdCode, initials, esc, tr
   };

@@ -443,6 +443,85 @@
 }
 .ps-ck__another:hover { color: var(--ek-charcoal); text-decoration: underline; }
 
+/* USSD checkout form — bank picker + linked account fields */
+.ps-ck__ussd-form { display: flex; flex-direction: column; gap: var(--ek-8); margin-bottom: var(--ek-16); }
+.ps-ck__ussd-select-wrap { position: relative; }
+.ps-ck__ussd-select {
+  display: flex; align-items: center; gap: var(--ek-10); width: 100%;
+  padding: var(--ek-12) var(--ek-14); text-align: left;
+  border: 1px solid var(--ek-border-strong); border-radius: var(--ek-radius-sm);
+  background: var(--ek-surface); color: var(--ek-body-ink);
+  font-size: var(--ek-small); cursor: pointer;
+}
+.ps-ck__ussd-select:focus { border-color: var(--ek-success); outline: none; }
+.ps-ck__ussd-bank { flex: 1; }
+.ps-ck__ussd-code { color: var(--ek-muted); font-variant-numeric: var(--ek-num); }
+.ps-ck__ussd-banks {
+  position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; right: 0;
+  max-height: 220px; overflow-y: auto;
+  background: var(--ek-surface); border: 1px solid var(--ek-border-strong);
+  border-radius: var(--ek-radius-sm); box-shadow: var(--ek-shadow-lg);
+}
+.ps-ck__ussd-bank-item {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--ek-12);
+  width: 100%; padding: var(--ek-10) var(--ek-14); border: none;
+  border-bottom: 1px solid var(--ek-border); background: transparent;
+  color: var(--ek-body-ink); font-size: var(--ek-small); cursor: pointer; text-align: left;
+}
+.ps-ck__ussd-bank-item:last-child { border-bottom: none; }
+.ps-ck__ussd-bank-item:hover { background: var(--ek-grey-mid); }
+.ps-ck__ussd-bank-item span:last-child { color: var(--ek-muted); font-variant-numeric: var(--ek-num); }
+.ps-ck__ussd-input {
+  width: 100%; padding: var(--ek-12) var(--ek-14);
+  border: 1px solid var(--ek-border-strong); border-radius: var(--ek-radius-sm);
+  background: var(--ek-surface); color: var(--ek-body-ink); font-size: var(--ek-small);
+}
+.ps-ck__ussd-input:focus { border-color: var(--ek-success); outline: none; }
+.ps-ck__row { display: flex; gap: var(--ek-8); }
+.ps-ck__row .ps-ck__ussd-input { flex: 1; min-width: 0; }
+.ps-ck__qr {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 180px; margin: 0 auto var(--ek-12);
+}
+.ps-ck__qr svg { max-width: 200px; height: auto; }
+.ps-ck__qr-meta {
+  display: flex; justify-content: space-between; gap: var(--ek-12);
+  margin-bottom: var(--ek-16); font-size: var(--ek-caption); color: var(--ek-muted);
+}
+.ps-ck__qr-meta b { color: var(--ek-body-ink); font-variant-numeric: var(--ek-num); }
+
+/* OPay: brand + authenticate prompt */
+.ps-ck__opay-logo {
+  display: flex; align-items: center; justify-content: center; gap: var(--ek-8);
+  margin: var(--ek-16) 0; font-size: 30px; font-weight: var(--ek-w-bold); color: #1e1b4b;
+}
+
+/* USSD: bank picker grid (choose a bank to start the payment) */
+.ps-ck__ussd-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; margin: 0 auto var(--ek-12);
+  border-radius: var(--ek-radius-sm);
+  background: #d9f6d9; color: #0b6b2e;
+  font-size: var(--ek-h4); font-weight: var(--ek-w-bold);
+}
+.ps-ck__bank-list {
+  display: flex; flex-direction: column; gap: var(--ek-8);
+  max-height: 250px; overflow-y: auto;
+}
+.ps-ck__bank-item {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--ek-12);
+  width: 100%; padding: var(--ek-12) var(--ek-14);
+  border: 1px solid var(--ek-border-strong); border-radius: var(--ek-radius-sm);
+  background: var(--ek-surface); color: var(--ek-body-ink);
+  font-size: var(--ek-small); text-align: left; cursor: pointer;
+}
+.ps-ck__bank-item:hover { border-color: var(--ek-success); }
+.ps-ck__bank-code {
+  padding: 2px 6px; border-radius: 4px; background: var(--ek-grey-mid);
+  color: var(--ek-muted); font-size: var(--ek-caption); font-variant-numeric: var(--ek-num);
+}
+select.ps-ck__ussd-select { display: block; width: 100%; }
+
 .ps-ck__success {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: var(--ek-16); min-height: 280px;
