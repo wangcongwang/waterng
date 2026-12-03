@@ -425,7 +425,7 @@
   </div>
 
   <script src="assets/i18n/strings.js?v=20261203a"></script>
-<script src="assets/js/app.js?v=20261021id"></script>
+<script src="assets/js/app.js?v=20261203b"></script>
   <script src="assets/js/ae-nav.js?v=20261109c"></script>
   <script src="assets/js/website.js?v=20261021id"></script>
   <script src="assets/js/qr.js?v=20260915a"></script>
@@ -647,7 +647,7 @@
       const summary = document.getElementById('summary');
       const total = state.total || 0;
       const bv = state.bv || 0;
-      const isGuest = isGuestFlow();
+      const isGuest = state.guestShip || isGuestFlow();
       const itemRows = items.map((it, idx) => {
         const lineTotal = (it.price || 0) * (it.qty || 1);
         const unitBV = (typeof it.unitBV === 'number') ? it.unitBV : Math.round((it.price || 0) / 1000);
@@ -747,7 +747,7 @@
       const summary = document.getElementById('summary');
       if (!summary) return;
       const recalc = () => {
-        const isGuest = isGuestFlow();
+        const isGuest = state.guestShip || isGuestFlow();
         state.total = (state.items || []).reduce((s, i) => s + (i.price || 0) * (i.qty || 1), 0);
         state.bv = (state.items || []).reduce((s, i) => s + (Math.round((i.price || 0) / 1000) * (i.qty || 1)), 0);
         const totalEl = document.getElementById('sumTotal');
@@ -853,7 +853,9 @@
     let payMethods = null;
 
     function buildPayMethods() {
-      const loggedIn = !!(window.Auth && window.Auth.isLoggedIn());
+      // Real login state (not Auth.isLoggedIn(), which is demo-always-true):
+      // Account Balance needs a signed-in member's Ecoin wallet.
+      const loggedIn = !!(window.Auth && window.Auth.user);
       payMethods = window.PayMethods.wire('#payMethodGrid', {
         name: 'payMethod',
         // Five guide channels, all Paystack-backed: their details are
@@ -864,7 +866,9 @@
         selected: 'card',
         prefix: 'co',
         amount: () => state.total || 0,
-        includeBalance: !isGuestFlow(),
+        // Account Balance needs a member Ecoin wallet — guests and any other
+        // no-account visitor never see it. Guest checkout is cash channels only.
+        includeBalance: !state.guestShip && !isGuestFlow() && loggedIn,
         balanceAmountId: 'payBalanceAmount',
         balanceSubId: 'payBalanceSub',
         extraPanels: { balance: '#balancePanel' },
@@ -1664,7 +1668,13 @@
       // 无账户下单（登录页「Shop now」进入）：结算页与 Member Repeat Purchase
       // 一致——直接填写本单收货地址，不选配送方式、不手填 Stockist
       // （下单时自动归到该市场的默认 Stockist），支付方式展示全部渠道。
-      state.guestShip = !memberMode && isGuestFlow();
+      // Anyone WITHOUT a member session is guest checkout too — even without
+      // the al.guestMode flag (direct link / lost tab state): the shopper
+      // flow's gates (preset address list, contact card, profile email) can
+      // never be satisfied by an anonymous visitor, which left the pay
+      // button permanently disabled.
+      const hasAccount = !!(window.Auth && window.Auth.user);
+      state.guestShip = !memberMode && (isGuestFlow() || !hasAccount);
       if (cartMode) {
         const pc = window.ProductCatalog || {};
         const getCartFn = memberMode ? (pc.getMemberCart || pc.getCart) : pc.getCart;

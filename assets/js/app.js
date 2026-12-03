@@ -357,6 +357,24 @@
   }
 
   function renderHeader(active) {
+    /* Public-page classification and the per-tab guest flag are resolved
+       BEFORE the early returns below: the whole guest journey runs on AE
+       pages (data-ae-nav="true"), which return immediately — yet ?guest=1
+       must still be persisted so checkout's isGuestFlow() detects the flow
+       (guest shipping card, BV hiding and cash-only payment methods all
+       rely on that flag). */
+    const displayOnly = isDisplayOnlyPage();
+    const wordpress = isWordPressPage();
+    const publicPage = displayOnly || wordpress;
+    let isGuestEntry = false;
+    if (!publicPage) {
+      try {
+        if (new URLSearchParams(location.search).get('guest') === '1') sessionStorage.setItem(STORAGE.GUEST, '1');
+        isGuestEntry = sessionStorage.getItem(STORAGE.GUEST) === '1';
+      } catch (e) {
+        isGuestEntry = new URLSearchParams(location.search).get('guest') === '1';
+      }
+    }
     /* AE-side pages own a SEPARATE navigation: assets/js/ae-nav.js renders
        into #ae-header with .ae-* classes and its own login-state handling.
        Never render the WordPress/marketing header here as well — that would
@@ -376,28 +394,14 @@
       return;
     }
     /* Display-only pages ignore login/guest state entirely and always render the
-       public marketing chrome (full nav, Sign in entry, no cart). */
-    const displayOnly = isDisplayOnlyPage();
-    const wordpress = isWordPressPage();
-    const publicPage = displayOnly || wordpress;
+       public marketing chrome (full nav, Sign in entry, no cart).
+       (displayOnly / wordpress / publicPage / isGuestEntry are resolved at the
+       top of this function, before the AE / standalone early returns.) */
     const user = publicPage ? null : Auth.user;
     const loggedIn = !!user;
     const currentPage = location.pathname.split('/').pop() || 'index.html';
     const nextParam = '?next=' + encodeURIComponent(currentPage);
     const on = name => (active === name ? ' aria-current="page"' : '');
-    /* Guest ordering flow: entering from the login page's「不登录」button carries
-       ?guest=1; persist it as a per-tab flag so EVERY page in the checkout
-       journey (ranges, product pages, cart, checkout…) keeps the reduced nav.
-       Display-only pages never participate in the guest flow nor write the flag. */
-    let isGuestEntry = false;
-    if (!publicPage) {
-      try {
-        if (new URLSearchParams(location.search).get('guest') === '1') sessionStorage.setItem(STORAGE.GUEST, '1');
-        isGuestEntry = sessionStorage.getItem(STORAGE.GUEST) === '1';
-      } catch (e) {
-        isGuestEntry = new URLSearchParams(location.search).get('guest') === '1';
-      }
-    }
 
     /* Guest checkout pages (guest-repeat-purchase / cart / checkout / order) drop the
        top chrome entirely while the tab is in the guest order flow, so the journey
