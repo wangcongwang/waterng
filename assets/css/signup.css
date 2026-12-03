@@ -496,6 +496,12 @@
   margin: var(--ek-16) 0; font-size: 30px; font-weight: var(--ek-w-bold); color: #1e1b4b;
 }
 
+/* Zap: brand + authorise prompt */
+.ps-ck__zap-logo {
+  display: flex; align-items: center; justify-content: center; gap: var(--ek-8);
+  margin: var(--ek-16) 0; font-size: 30px; font-weight: var(--ek-w-bold); color: #1e1b4b;
+}
+
 /* USSD: bank picker grid (choose a bank to start the payment) */
 .ps-ck__ussd-mark {
   display: inline-flex; align-items: center; justify-content: center;

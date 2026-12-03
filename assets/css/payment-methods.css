@@ -262,6 +262,14 @@
   color: var(--ek-charcoal);
 }
 
+/* "NEW" badge on newly added channels (e.g. Zap) */
+.pay-method-badge {
+  display: inline-block; vertical-align: middle;
+  padding: 1px 5px; border-radius: 3px;
+  background: #d92d20; color: #fff;
+  font-size: 10px; font-weight: 700; line-height: 1.4; letter-spacing: .03em;
+}
+
 /* Amount suffix on the Account Balance option */
 .pay-method-amount {
   color: var(--ek-muted);

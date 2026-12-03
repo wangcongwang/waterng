@@ -37,6 +37,7 @@
     visaqr: 'Pay with Visa QR',
     paystack: 'Paystack',
     opay: 'OPay',
+    zap: 'Zap',
     balance: 'Account Balance',
     // legacy values still readable on older stored orders
     cod: 'Cash on delivery',
@@ -60,6 +61,7 @@
     visaqr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v0M14 21h0M17 21h4v-4"/>',
     paystack: '<path d="M12 3a7 7 0 0 1 7 7c0 3.5-2.6 6.4-6 6.9V21h-2v-4.1A7 7 0 0 1 12 3z"/><circle cx="12" cy="10" r="3"/>',
     opay: '<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v4h-4"/>',
+    zap: '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
     balance: '<path d="M3 6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v0"/><rect x="1" y="6" width="22" height="12" rx="2"/><circle cx="16" cy="12" r="2"/>'
   };
 
@@ -95,6 +97,15 @@
     key: 'opay',
     name: 'OPay',
     sub: 'Authenticate with OPay'
+  };
+
+  /* Zap — opt-in via wire `only`; hands off to the Paystack checkout. */
+  const ZAP_METHOD = {
+    value: 'zap',
+    key: 'zap',
+    name: 'Zap',
+    sub: 'Pay instantly with Zap',
+    badge: 'NEW'
   };
 
   /* --- USSD channels (banks exposing a USSD payment code) --------------- */
@@ -245,6 +256,7 @@
       list = CATALOGUE.filter(m => o.only.indexOf(m.value) !== -1);
       if (o.only.indexOf('paystack') !== -1) list.push(PAYSTACK_METHOD);
       if (o.only.indexOf('opay') !== -1) list.push(OPAY_METHOD);
+      if (o.only.indexOf('zap') !== -1) list.push(ZAP_METHOD);
     } else {
       list = CATALOGUE.slice();
     }
@@ -271,9 +283,11 @@
     const name = o.name || 'payMethod';
     const html = methods(o).map(m => {
       const checked = m.value === o.selected ? ' checked' : '';
-      const nameInner = m.amountId
-        ? esc(m.name) + ' <span class="pay-method-amount">(NGN <span id="' + esc(m.amountId) + '">0</span>)</span>'
-        : esc(m.name);
+      const nameInner = esc(m.name)
+        + (m.amountId ? ' <span class="pay-method-amount">(NGN <span id="' + esc(m.amountId) + '">0</span>)</span>' : '');
+      // Badge sits outside the data-i18n node so textContent replacement
+      // (which strips child markup) does not remove it.
+      const badgeHtml = m.badge ? '<span class="pay-method-badge">' + esc(m.badge) + '</span>' : '';
       const subId = m.value === 'balance' && o.balanceSubId ? ' id="' + esc(o.balanceSubId) + '"' : '';
       const labelId = m.value === 'balance' && o.balanceLabelId ? ' id="' + esc(o.balanceLabelId) + '"' : '';
       return '' +
@@ -284,7 +298,7 @@
         'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICONS[m.value] + '</svg>' +
         '</div>' +
         '<div class="pay-method-body">' +
-        '<div class="pay-method-name" data-i18n="payment.' + esc(m.key) + '">' + nameInner + '</div>' +
+        '<div class="pay-method-name" data-i18n="payment.' + esc(m.key) + '">' + nameInner + '</div>' + badgeHtml +
         '<div class="pay-method-sub"' + subId + ' data-i18n="payment.' + esc(m.key) + '_sub">' + esc(m.sub) + '</div>' +
         '</div>' +
         '<div class="pay-method-check" aria-hidden="true">' +
@@ -772,6 +786,26 @@
     };
   }
 
+  /* --- Zap -------------------------------------------------------------
+     Redirect-style channel like OPay: authentication happens in the
+     Paystack checkout modal, so no inline fields are needed. */
+  function mountZap(el, ctx) {
+    el.innerHTML = '' +
+      '<h2 class="pm-title">Zap</h2>' +
+      '<p>Pay <b class="pm-amount" data-zap-amount></b> through Zap.</p>' +
+      '<p>Submit the form to continue — you will be taken to the Zap ' +
+      'checkout to authorise the payment.</p>';
+    const amountEl = el.querySelector('[data-zap-amount]');
+    function paint() { if (amountEl) amountEl.textContent = money(ctx.amount() || 0); }
+    paint();
+    return {
+      isComplete: () => true,
+      value: () => 'zap',
+      reference: ctx.reference,
+      refresh: paint
+    };
+  }
+
   const MOUNTERS = {
     card: mountCard,
     ussd: mountUssd,
@@ -780,7 +814,8 @@
     visaqr: mountVisaQr,
     balance: mountBalance,
     paystack: mountPaystack,
-    opay: mountOpay
+    opay: mountOpay,
+    zap: mountZap
   };
 
   /* Mount one panel. `ctx` must provide { prefix, amount, reference, onChange }. */
@@ -947,7 +982,7 @@
   global.PayMethods = {
     MERCHANT, CURRENCY, LABELS, PHRASES, CATALOGUE, BALANCE_METHOD,
     USSD_BANKS, PARTICIPATING_BANKS, SETTLEMENT_ACCOUNTS,
-    PAYSTACK_METHOD, OPAY_METHOD,
+    PAYSTACK_METHOD, OPAY_METHOD, ZAP_METHOD,
     label: (value) => LABELS[value] || value || null,
     methods, renderGrid, mount, wire, reference, money, ussdCode, initials, esc, tr
   };

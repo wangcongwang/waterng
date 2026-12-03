@@ -275,6 +275,7 @@ window.I18N = {
       visa_qr: 'Pay with Visa QR', visa_qr_sub: 'Scan with a banking app',
       paystack: 'Paystack', paystack_sub: 'Pay via Paystack checkout',
       opay: 'OPay', opay_sub: 'Authenticate with OPay',
+      zap: 'Zap', zap_sub: 'Pay instantly with Zap',
       account_balance: 'Account Balance', account_balance_sub: 'Pay with your Ecoin balance',
       balance_lead: 'Pay for this order directly from the member\'s Ecoin account balance.',
       balance_insufficient: 'The available balance is not enough to cover this order. Choose another payment method or reduce the quantity.',
