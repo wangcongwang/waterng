@@ -157,7 +157,7 @@
       return '<a class="ae-util ae-util--icon" href="account.html" title="My Account" aria-label="My Account">' + ICON_USER + '</a>' +
         '<button class="ae-util ae-util--icon" type="button" id="headerLogout" data-ae-logout title="Sign out" aria-label="Sign out">' + ICON_LOGOUT + '</button>';
     }
-    return '<a class="ae-util ae-util--icon" href="login.html' + ACCOUNT_NEXT + '" title="Sign in" aria-label="Sign in">' + ICON_USER + '</a>';
+    return '<a class="ae-signin-btn" href="login.html' + ACCOUNT_NEXT + '">Sign in</a>';
   }
 
   function drawerAuth() {

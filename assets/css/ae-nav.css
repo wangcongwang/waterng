@@ -115,6 +115,16 @@
 .ae-util svg { flex: 0 0 auto; opacity: .7; }
 .ae-util--icon { padding: 9px 11px; }
 
+.ae-signin-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-left: 12px; padding: 9px 18px; border-radius: 999px;
+  background: var(--ek-blue); color: var(--ek-white);
+  font-family: inherit; font-size: 15px; font-weight: 600;
+  text-decoration: none; white-space: nowrap;
+  transition: background-color var(--ek-fast) var(--ek-ease);
+}
+.ae-signin-btn:hover { background: var(--ek-blue-hover); color: var(--ek-white); }
+
 .ae-lang {
   display: inline-flex; align-items: center; gap: 6px; margin-left: 12px;
   padding: 9px 16px; border-radius: 999px;
@@ -193,6 +203,7 @@
 @media (max-width: 1519px) {
   .ae-nav__link { padding: 9px 12px; font-size: 15px; }
   .ae-util { padding: 8px 10px; font-size: 14px; }
+  .ae-signin-btn { padding: 8px 15px; font-size: 14px; }
   .ae-logo { width: 150px; height: 27px; }
   .ae-logo img { height: 27px; }
 }
