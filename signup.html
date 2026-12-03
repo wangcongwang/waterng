@@ -257,47 +257,8 @@
             <div class="sec-title" data-i18n="signup.sec_payment">Payment Method</div>
 
             <div class="pay-method-grid" id="signupPayGrid"></div>
-
-            <!-- Method panels are built on demand by the shared payment layer
-                 (assets/js/payment-methods.js) so every flow behaves the same. -->
-            <div id="signupPayPanels"></div>
-
-            <!-- Remittance details — shown for Bank Transfer / Pay with Bank only -->
-            <div class="ek-card ek-card--quiet method-info-card" id="signupRemitFields">
-              <div data-i18n="signup.remit_title">Remittance details</div>
-              <p>Tell us which bank the transfer will come from so we can match it faster.</p>
-              <div class="reg-grid">
-                <div class="field-row ek-field">
-                  <label data-i18n="signup.bank_name">Remittance Bank</label>
-                  <select class="ek-select" name="bankName" id="regBankName">
-                    <option value="" disabled selected data-i18n="signup.select_bank">Select bank</option>
-                    <option value="Access Bank">Access Bank</option>
-                    <option value="First Bank of Nigeria">First Bank of Nigeria</option>
-                    <option value="Guaranty Trust Bank (GTB)">Guaranty Trust Bank (GTB)</option>
-                    <option value="United Bank for Africa (UBA)">United Bank for Africa (UBA)</option>
-                    <option value="Zenith Bank">Zenith Bank</option>
-                    <option value="Ecobank Nigeria">Ecobank Nigeria</option>
-                    <option value="Fidelity Bank">Fidelity Bank</option>
-                    <option value="Stanbic IBTC">Stanbic IBTC</option>
-                    <option value="Union Bank">Union Bank</option>
-                    <option value="Wema Bank">Wema Bank</option>
-                    <option value="Sterling Bank">Sterling Bank</option>
-                    <option value="Polaris Bank">Polaris Bank</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-                <div class="field-row ek-field">
-                  <label data-i18n="signup.bank_branch">Bank Branch</label>
-                  <input class="ek-input" type="text" name="bankBranch" id="regBankBranch"
-                         data-i18n-ph="signup.branch_ph" placeholder="Enter branch name" />
-                </div>
-                <div class="field-row ek-field field-row--full">
-                  <label data-i18n="signup.bank_account">Account Number</label>
-                  <input class="ek-input" type="text" name="bankAccount" id="regBankAccount"
-                         placeholder="10-digit account number" maxlength="10" inputmode="numeric" />
-                </div>
-              </div>
-            </div>
+            <!-- All payment details are collected in the Paystack checkout modal;
+                 no inline method panels are rendered on this page. -->
           </div>
 
           <!-- ====== Submit ====== -->
@@ -453,11 +414,6 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg>
             USSD
           </label>
-          <label class="ps-ck__channel" id="psCkVisaChannel" style="display:none">
-            <input type="radio" name="psChannel" value="visa" />
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h3m3 0h6"/></svg>
-            Visa
-          </label>
           <label class="ps-ck__channel" id="psCkOpayChannel" style="display:none">
             <input type="radio" name="psChannel" value="opay" />
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v4h-4"/></svg>
@@ -527,29 +483,6 @@
           </div>
           <button type="button" class="ps-ck__paybtn" id="psCkBankVerifyBtn">Verify Account</button>
           <button type="button" class="ps-ck__another" id="psCkBankCancel">Cancel</button>
-        </div>
-        <!-- Visa entry: Visa QR code -->
-        <div class="ps-ck__main ps-ck__form" id="psCkVisa" style="display:none">
-          <div class="ps-ck__head">
-            <svg class="ps-ck__logo" width="34" height="34" viewBox="0 0 24 24" fill="var(--ek-aqua)" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="3.4" rx="1.7"/>
-              <rect x="3" y="10.3" width="18" height="3.4" rx="1.7"/>
-              <rect x="3" y="16.6" width="12" height="3.4" rx="1.7"/>
-            </svg>
-            <div class="ps-ck__head-right">
-              <div class="ps-ck__email" data-ps-email></div>
-              <div class="ps-ck__payline">Pay <b data-ps-amount></b></div>
-            </div>
-          </div>
-          <div class="ps-ck__testrow"><span class="ps-ck__test">Test</span></div>
-          <p class="ps-ck__hint">Scan this Visa QR code with any banking or payment app.</p>
-          <div class="ps-ck__qr" id="psCkVisaQr" aria-label="Visa QR payment code"></div>
-          <div class="ps-ck__qr-meta">
-            <span>Reference <b id="psCkVisaRef"></b></span>
-            <span>Amount <b data-ps-amount></b></span>
-          </div>
-          <button type="button" class="ps-ck__paybtn" id="psCkVisaPayBtn">I have scanned the QR code</button>
-          <button type="button" class="ps-ck__another" id="psCkVisaRegen">Regenerate QR code</button>
         </div>
         <!-- OPay entry: authenticate with OPay -->
         <div class="ps-ck__main ps-ck__form" id="psCkOpay" style="display:none">
@@ -838,8 +771,8 @@
       syncAddressVisibility();
 
       /* ---------- Shared payment layer (assets/js/payment-methods.js) ----------
-         The chooser and every method panel come from PayMethods, so this flow
-         behaves exactly like checkout. */
+         Only the chooser is rendered here — every method hands off to the
+         Paystack checkout modal, which collects the payment details. */
       let payMethods = null;
 
       function selectedTotal() {
@@ -854,17 +787,13 @@
       function buildPayMethods() {
         payMethods = window.PayMethods.wire('#signupPayGrid', {
           name: 'paymentMethod',
-          panelHost: '#signupPayPanels',
-          panelClass: 'ek-card ek-card--quiet method-info-card',
           prefix: 'su',
           amount: selectedTotal,
-          // Full catalogue, same channels as every other order flow.
-          // Paystack stays the default; the other five are selectable.
-          only: ['card', 'ussd', 'bank', 'paybank', 'visaqr', 'paystack', 'opay'],
-          selected: 'paystack',
-          companions: { bank: '#signupRemitFields', paybank: '#signupRemitFields' },
-          // no onChange: this flow has no live pay button — the form's own
-          // validation runs on submit, so a channel change needs no callback.
+          // No panelHost: all channels are Paystack-backed and collect their
+          // details inside the checkout modal, not on this page.
+          only: ['card', 'ussd', 'bank', 'opay'],
+          selected: 'card',
+          // no onChange: the form's own validation runs on submit.
         });
         return payMethods;
       }
@@ -1172,8 +1101,12 @@
           ok = false;
         }
 
-        // The selected payment channel must carry every detail it needs
-        if (!payMethodComplete()) {
+        // --- Channels that hand off to the Paystack checkout collect every
+        //     detail inside the modal, so their inline panel needs no fields
+        //     here. Only the direct channels must pass payMethodComplete(). ---
+        const chosen = (payMethods && payMethods.value()) || 'card';
+        const viaCheckout = Object.prototype.hasOwnProperty.call(PS_CHANNEL, chosen);
+        if (!viaCheckout && !payMethodComplete()) {
           window.toast(tr('payment.err_incomplete'), 'error');
           ok = false;
         }
@@ -1187,25 +1120,21 @@
         // --- All valid → every Paystack-backed channel hands off to the
         //     confirm/checkout modal. The entry decides which single channel
         //     the checkout shows; a plain Paystack entry shows them all. ---
-        const chosen = (payMethods && payMethods.value()) || 'paystack';
-        if (Object.prototype.hasOwnProperty.call(PS_CHANNEL, chosen)) { openPayModal(chosen); return; }
+        if (viaCheckout) { openPayModal(chosen); return; }
         processRegistration();
       });
 
-      /* ---------- Paystack payment flow (all checkout channels) -----------
+      /* ---------- Paystack checkout flow ---------------------------------
          Step 1 — confirm dialog: order amount (no email — the registration
                   form already collected it).
          Step 2 — Paystack checkout modal: the entry method maps to one
-                  checkout channel (null = show all four):
-                  · card    → Card      · ussd   → USSD
-                  · bank/paybank → Bank · visaqr → Visa
-                  · paystack → all channels, original test options
+                  checkout channel:
+                  · card → Card · bank → Bank · ussd → USSD · opay → OPay
          A successful payment hands back to processRegistration(). */
       const PS_CHANNEL = {
-        card: 'card', ussd: 'ussd', bank: 'bank', paybank: 'bank',
-        visaqr: 'visa', paystack: null, opay: 'opay'
+        card: 'card', ussd: 'ussd', bank: 'bank', opay: 'opay'
       };
-      let payFlowChannel = null;  // null = all; otherwise 'card'|'bank'|'ussd'|'visa'|'opay'
+      let payFlowChannel = 'card';  // 'card'|'bank'|'ussd'|'opay'
 
       function openPayModal(method) {
         payFlowChannel = PS_CHANNEL[method] === undefined ? null : PS_CHANNEL[method];
@@ -1265,9 +1194,9 @@
             detailAddress: form.detailAddress.value.trim(),
             city: form.city.value.trim(),
             area: form.area.value.trim(),
-            bankName: form.bankName.value,
-            bankBranch: form.bankBranch.value.trim(),
-            bankAccount: form.bankAccount.value.trim(),
+            bankName: '',
+            bankBranch: '',
+            bankAccount: '',
             paymentMethod: (payMethods && payMethods.value()) || form.paymentMethod.value,
             paymentReference: paymentReference(),
             type: 'member',
@@ -1402,7 +1331,7 @@
       document.getElementById('psPayCancel').addEventListener('click', closePayModal);
       payModal.addEventListener('click', e => { if (e.target === payModal) closePayModal(); });
 
-      const PAY_PANES = { card: 'psCkBody', bank: 'psCkBank', ussd: 'psCkUssd', visa: 'psCkVisa', opay: 'psCkOpay' };
+      const PAY_PANES = { card: 'psCkBody', bank: 'psCkBank', ussd: 'psCkUssd', opay: 'psCkOpay' };
       const checkoutEmail = () => (document.getElementById('regEmail') || {}).value || '';
       const checkoutAmount = () => money(selectedTotal());
 
@@ -1418,29 +1347,24 @@
         document.getElementById('psCkAmount').textContent = amount;
         document.getElementById('psCkPayBtn').textContent = 'Pay ' + amount;
 
-        // The entry method decides which single channel is shown. A plain
-        // Paystack entry shows the three guide channels (Card/Bank/USSD);
-        // Visa and OPay appear only for their own entries.
+        // The entry method decides which single channel is shown.
         const channel = payFlowChannel;
         ckModal.querySelectorAll('input[name="psChannel"]').forEach(input => {
           const label = input.closest('.ps-ck__channel');
-          const shown = !channel
-            ? input.value !== 'visa' && input.value !== 'opay'
-            : input.value === channel;
+          const shown = input.value === channel;
           if (label) label.style.display = shown ? '' : 'none';
-          input.checked = shown && (channel ? true : input.value === 'card');
+          input.checked = shown;
           if (label) label.classList.toggle('is-active', input.checked);
         });
 
         Object.keys(PAY_PANES).forEach(k => {
           const pane = document.getElementById(PAY_PANES[k]);
-          const show = channel ? k === channel : k === 'card';
+          const show = k === channel;
           pane.style.display = show ? '' : 'none';
           if (show) {
             paintPane(pane, amount);
             if (k === 'ussd') resetUssdPane();
             if (k === 'bank') resetBankPane();
-            if (k === 'visa') paintVisaQr();
           }
         });
 
@@ -1505,23 +1429,6 @@
         if (!acct) return;
         completePayment('psCkBank');
       });
-
-      /* ---------- Visa QR form ---------- */
-      const visaRef = paymentReference() || (window.PayMethods && window.PayMethods.reference()) || 'AQA00VISA';
-      function paintVisaQr() {
-        document.getElementById('psCkVisaRef').textContent = visaRef;
-        const host = document.getElementById('psCkVisaQr');
-        if (!window.QRCode || !window.QRCode.svg) {
-          host.innerHTML = '<p class="ps-ck__hint">QR renderer unavailable.</p>'; return;
-        }
-        const currency = (window.PayMethods && window.PayMethods.CURRENCY) || 'NGN';
-        const payload = 'https://checkout.paystack.com/visaqr?ref=' + encodeURIComponent(visaRef)
-          + '&amount=' + Math.round((Number(selectedTotal()) || 0) * 100)
-          + '&currency=' + encodeURIComponent(currency) + '&ch=visaqr';
-        host.innerHTML = window.QRCode.svg(payload, { size: 180, quiet: 2 });
-      }
-      document.getElementById('psCkVisaRegen').addEventListener('click', paintVisaQr);
-      document.getElementById('psCkVisaPayBtn').addEventListener('click', () => completePayment('psCkVisa'));
 
       /* ---------- OPay authentication ---------- */
       document.getElementById('psCkOpayAuthBtn').addEventListener('click', () => completePayment('psCkOpay'));
