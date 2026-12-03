@@ -537,6 +537,56 @@
 }
 .ps-ck__secured b { font-weight: var(--ek-w-bold); }
 
+/* Channel panes (mirrors signup.css): USSD bank picker, Bank test account,
+   OPay + Zap brand prompts */
+.ps-ck__ussd-form { display: flex; flex-direction: column; gap: var(--ek-8); margin-bottom: var(--ek-16); }
+.ps-ck__ussd-select {
+  display: flex; align-items: center; gap: var(--ek-10); width: 100%;
+  padding: var(--ek-12) var(--ek-14); text-align: left;
+  border: 1px solid var(--ek-border-strong); border-radius: var(--ek-radius-sm);
+  background: var(--ek-surface); color: var(--ek-body-ink);
+  font-size: var(--ek-small); cursor: pointer;
+}
+.ps-ck__ussd-select:focus { border-color: var(--ek-success); outline: none; }
+select.ps-ck__ussd-select { display: block; width: 100%; }
+.ps-ck__ussd-input {
+  width: 100%; padding: var(--ek-12) var(--ek-14);
+  border: 1px solid var(--ek-border-strong); border-radius: var(--ek-radius-sm);
+  background: var(--ek-surface); color: var(--ek-body-ink); font-size: var(--ek-small);
+}
+.ps-ck__ussd-input:focus { border-color: var(--ek-success); outline: none; }
+.ps-ck__ussd-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; margin: 0 auto var(--ek-12);
+  border-radius: var(--ek-radius-sm);
+  background: #d9f6d9; color: #0b6b2e;
+  font-size: var(--ek-h4); font-weight: var(--ek-w-bold);
+}
+.ps-ck__bank-list {
+  display: flex; flex-direction: column; gap: var(--ek-8);
+  max-height: 250px; overflow-y: auto;
+}
+.ps-ck__bank-item {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--ek-12);
+  width: 100%; padding: var(--ek-12) var(--ek-14);
+  border: 1px solid var(--ek-border-strong); border-radius: var(--ek-radius-sm);
+  background: var(--ek-surface); color: var(--ek-body-ink);
+  font-size: var(--ek-small); text-align: left; cursor: pointer;
+}
+.ps-ck__bank-item:hover { border-color: var(--ek-success); }
+.ps-ck__bank-code {
+  padding: 2px 6px; border-radius: 4px; background: var(--ek-grey-mid);
+  color: var(--ek-muted); font-size: var(--ek-caption); font-variant-numeric: var(--ek-num);
+}
+.ps-ck__opay-logo {
+  display: flex; align-items: center; justify-content: center; gap: var(--ek-8);
+  margin: var(--ek-16) 0; font-size: 30px; font-weight: var(--ek-w-bold); color: #1e1b4b;
+}
+.ps-ck__zap-logo {
+  display: flex; align-items: center; justify-content: center; gap: var(--ek-8);
+  margin: var(--ek-16) 0; font-size: 30px; font-weight: var(--ek-w-bold); color: #1e1b4b;
+}
+
 @media (max-width: 640px) {
   .ps-ck { flex-direction: column; }
   .ps-ck__side { flex: none; border-right: none; border-bottom: 1px solid var(--ek-border); }
